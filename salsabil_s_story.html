@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلسبيل | Salsabil • البداية</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo, Aref Ruqaa Ink, Playfair Display, Poppins, Caveat -->
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa+Ink:wght@400;700&family=Cairo:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        aref: ['"Aref Ruqaa Ink"', 'serif'],
+                        playfair: ['"Playfair Display"', 'serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                        caveat: ['Caveat', 'cursive'],
+                    },
+                    colors: {
+                        pastel: {
+                            cream: '#FDFBF7',
+                            pink: '#FFF0F5',
+                            lavender: '#F3E8FF',
+                            blue: '#E0F2FE',
+                            gold: '#D4AF37',
+                            goldlight: '#E5C158',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-color-1: #FDFBF7;
+            --bg-color-2: #FFF0F5;
+        }
+        body {
+            background: linear-gradient(135deg, var(--bg-color-1) 0%, var(--bg-color-2) 100%);
+            transition: background 1.5s ease-in-out;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar to keep layout premium */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(253, 251, 247, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(229, 193, 88, 0.4);
+            border-radius: 10px;
+        }
+        /* Smooth fade-in utilities */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Glassmorphism styling */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(229, 193, 88, 0.15);
+        }
+        /* Glowing effects */
+        .glowing-star {
+            text-shadow: 0 0 10px rgba(229, 193, 88, 0.8), 0 0 20px rgba(229, 193, 88, 0.4);
+        }
+        /* 3D Envelope Animation */
+        .envelope-container {
+            perspective: 1000px;
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 25;
+        }
+        .envelope-letter {
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1) 0.5s, z-index 0s linear 0.5s;
+            z-index: 10;
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        .envelope-open .envelope-letter {
+            transform: translateY(-85%);
+            z-index: 30;
+        }
+        /* Pulsing & floating animations */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        .float-slow {
+            animation: gentleFloat 6s ease-in-out infinite;
+        }
+        @keyframes sparkleAnim {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .sparkle-slow {
+            animation: sparkleAnim 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-cairo text-gray-800 selection:bg-pastel-pink selection:text-pastel-gold">
+
+    <!-- Sound Controls & Ambient Particle Canvas -->
+    <canvas id="ambientCanvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+
+    <!-- Music Control Button -->
+    <div class="fixed top-6 right-6 z-50 flex items-center gap-3">
+        <button id="musicToggle" class="w-12 h-12 rounded-full bg-white/70 backdrop-blur-md border border-white/80 shadow-lg flex items-center justify-center text-pastel-gold hover:scale-105 active:scale-95 transition-all duration-300" aria-label="Toggle Music">
+            <i data-lucide="music-4" id="musicIcon" class="w-5 h-5 text-amber-600 animate-pulse"></i>
+        </button>
+        <span id="musicTooltip" class="text-xs bg-white/80 backdrop-blur-sm border border-white/50 px-3 py-1.5 rounded-full text-gray-600 font-poppins shadow-sm">صندوق الموسيقى • Music Box</span>
+    </div>
+
+    <!-- GATEWAY PORTAL SCREEN (Requires Interaction for Web Audio) -->
+    <div id="gatewayPortal" class="fixed inset-0 bg-pastel-cream z-[999] flex flex-col items-center justify-center text-center p-6 transition-all duration-1000 ease-out">
+        <div class="max-w-xl mx-auto space-y-10 float-slow px-4">
+            <!-- Ethereal SVG Emblem -->
+            <div class="relative w-32 h-32 mx-auto flex items-center justify-center">
+                <div class="absolute inset-0 bg-gradient-to-tr from-pastel-pink to-pastel-lavender rounded-full opacity-30 blur-2xl"></div>
+                <svg class="w-24 h-24 text-pastel-goldlight sparkle-slow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+                    <path d="M50 20 L53 38 L71 41 L55 49 L58 67 L50 54 L42 67 L45 49 L29 41 L47 38 Z" fill="currentColor" opacity="0.8"/>
+                    <circle cx="50" cy="50" r="10" fill="white" opacity="0.4"/>
+                </svg>
+            </div>
+            
+            <div class="space-y-4">
+                <h1 class="font-aref text-3xl md:text-4.5xl text-amber-800 leading-relaxed">أهلًا بكِ في قصةٍ بدأت لتوّها</h1>
+                <p class="font-playfair italic text-lg md:text-xl text-amber-700/80 tracking-wide">A beautiful story waiting to unfold...</p>
+            </div>
+
+            <p class="text-sm text-gray-500 max-w-sm mx-auto leading-relaxed">
+                اضغط لتشغيل صندوق الموسيقى السحري والدخول إلى الذكرى الأولى لسلسبيل
+                <br>
+                <span class="font-poppins text-xs block mt-2 text-gray-400">Click to activate the music box & explore the memory</span>
+            </p>
+
+            <button id="enterMemoryBtn" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-600 to-amber-500 text-white font-semibold text-base shadow-lg hover:shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all duration-300">
+                أدخل عالم سلسبيل • Open the Memory
+            </button>
+        </div>
+    </div>
+
+    <!-- CINEMATIC LOADING OVERLAY -->
+    <div id="cinematicLoader" class="fixed inset-0 bg-gradient-to-b from-[#111827] to-[#1e1b4b] z-[99] flex flex-col items-center justify-center text-center p-6 opacity-0 pointer-events-none transition-all duration-1000">
+        <div class="relative w-full max-w-2xl mx-auto flex flex-col items-center justify-center">
+            
+            <!-- Nightsky canvas for loader -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-40">
+                <div class="w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
+            </div>
+
+            <!-- Glowing Moon Symbol -->
+            <div class="relative mb-8 text-amber-100 float-slow">
+                <i data-lucide="moon-star" class="w-16 h-16 stroke-[1.2]"></i>
+            </div>
+
+            <!-- Fading names in loader -->
+            <div class="space-y-8 z-10">
+                <h2 id="loaderNameAr" class="font-aref text-6xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-b from-amber-100 to-amber-300 opacity-0 transition-all duration-1000 scale-95 select-none">
+                    سلسبيل
+                </h2>
+                <h3 id="loaderNameEn" class="font-playfair tracking-[0.2em] text-xl md:text-2xl text-amber-200/60 opacity-0 transition-all duration-1000 scale-95 select-none">
+                    SALSABIL
+                </h3>
+            </div>
+
+            <!-- Status indicator -->
+            <div class="absolute bottom-12 font-poppins text-xs tracking-widest text-amber-200/40 uppercase">
+                Creating the Stars...
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE MEMORY CONTAINER -->
+    <main id="memoryContent" class="opacity-0 transition-opacity duration-1000 relative z-20">
+
+        <!-- ================= SECTION 1: CINEMATIC OPENING ================= -->
+        <section class="min-h-screen relative flex flex-col items-center justify-center px-4 md:px-12 py-16 text-center overflow-hidden">
+            <!-- Sky/Cloud Backdrops -->
+            <div class="absolute inset-0 pointer-events-none opacity-40">
+                <div class="absolute top-1/4 left-10 w-72 h-48 bg-white rounded-full filter blur-[100px]"></div>
+                <div class="absolute bottom-1/4 right-10 w-96 h-64 bg-pastel-pink rounded-full filter blur-[120px]"></div>
+            </div>
+
+            <div class="max-w-4xl mx-auto space-y-16 relative z-10 mt-12">
+                <!-- Cinematic sentences sequence -->
+                <div id="cinematicQuote" class="min-h-[140px] flex flex-col items-center justify-center space-y-6">
+                    <p id="quoteLineAr" class="font-aref text-3xl md:text-5xl text-amber-950/90 leading-relaxed transition-all duration-1000 transform translate-y-4 opacity-0"></p>
+                    <p id="quoteLineEn" class="font-playfair italic text-lg md:text-2xl text-amber-800/70 transition-all duration-1000 transform translate-y-4 opacity-0"></p>
+                </div>
+
+                <!-- Big Name Reveal block (triggered by timer) -->
+                <div id="bigReveal" class="opacity-0 scale-95 transition-all duration-[2000ms] ease-out space-y-6 pt-8">
+                    <span class="block w-24 h-[1px] bg-gradient-to-r from-transparent via-amber-400 to-transparent mx-auto"></span>
+                    <h1 class="font-aref text-7xl md:text-9xl text-amber-900 tracking-wide select-none drop-shadow-sm">
+                        سلسبيل
+                    </h1>
+                    <h2 class="font-playfair tracking-[0.3em] text-2xl md:text-3xl text-amber-700/80 font-light select-none">
+                        Salsabil
+                    </h2>
+                    <p class="font-poppins text-xs tracking-widest text-amber-600/60 uppercase">Born into light • July 12, 2026</p>
+                    <span class="block w-24 h-[1px] bg-gradient-to-r from-transparent via-amber-400 to-transparent mx-auto"></span>
+                </div>
+            </div>
+
+            <!-- Gentle scroll helper -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-amber-700/60 transition-opacity duration-500 animate-bounce">
+                <span class="text-xs tracking-widest font-poppins">Scroll down the fairytale</span>
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: BIRTH INFORMATION ================= -->
+        <section id="section-birth" class="fade-in-section min-h-screen py-24 flex flex-col justify-center px-4 relative">
+            <div class="max-w-5xl mx-auto w-full space-y-12">
+                
+                <div class="text-center space-y-4 max-w-xl mx-auto">
+                    <h2 class="font-aref text-4xl text-amber-950">تفاصيل البداية السعيدة</h2>
+                    <p class="font-playfair italic text-lg text-amber-800/70">The beautiful specifics of a perfect day</p>
+                    <div class="w-12 h-1 bg-pastel-goldlight rounded-full mx-auto opacity-60"></div>
+                </div>
+
+                <!-- Beautiful Floating Glass Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    
+                    <!-- Card 1: Name -->
+                    <div class="glass-card rounded-2xl p-8 text-center space-y-4 float-slow hover:scale-105 transition-all duration-500 flex flex-col justify-between" style="animation-delay: 0s;">
+                        <div class="w-12 h-12 bg-pastel-pink rounded-full flex items-center justify-center mx-auto text-pink-600">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="7" r="4"/>
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="block font-poppins text-xs uppercase tracking-wider text-amber-600/70">Name • الاسم</span>
+                            <h3 class="font-aref text-3xl text-amber-900">سلسبيل</h3>
+                            <p class="font-playfair italic text-base text-gray-500">Salsabil</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Birth Date -->
+                    <div class="glass-card rounded-2xl p-8 text-center space-y-4 float-slow hover:scale-105 transition-all duration-500 flex flex-col justify-between" style="animation-delay: 1.5s;">
+                        <div class="w-12 h-12 bg-amber-50 rounded-full flex items-center justify-center mx-auto text-amber-600">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                                <line x1="16" x2="16" y1="2" y2="6"/>
+                                <line x1="8" x2="8" y1="2" y2="6"/>
+                                <line x1="3" x2="21" y1="10" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="block font-poppins text-xs uppercase tracking-wider text-amber-600/70">Date • التاريخ</span>
+                            <h3 class="font-cairo font-bold text-2xl text-amber-900">١٢ يوليو ٢٠٢٦</h3>
+                            <p class="font-playfair italic text-base text-gray-500">12 July 2026</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Father -->
+                    <div class="glass-card rounded-2xl p-8 text-center space-y-4 float-slow hover:scale-105 transition-all duration-500 flex flex-col justify-between" style="animation-delay: 3s;">
+                        <div class="w-12 h-12 bg-sky-50 rounded-full flex items-center justify-center mx-auto text-sky-600">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/>
+                                <path d="M12 7v10"/>
+                                <path d="M8 11h8"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="block font-poppins text-xs uppercase tracking-wider text-amber-600/70">Father • الأب</span>
+                            <h3 class="font-aref text-3.5xl text-amber-900">عمر</h3>
+                            <p class="font-playfair italic text-base text-gray-500">Omar</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Mother -->
+                    <div class="glass-card rounded-2xl p-8 text-center space-y-4 float-slow hover:scale-105 transition-all duration-500 flex flex-col justify-between" style="animation-delay: 4.5s;">
+                        <div class="w-12 h-12 bg-pink-50 rounded-full flex items-center justify-center mx-auto text-pink-500">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="block font-poppins text-xs uppercase tracking-wider text-amber-600/70">Mother • الأم</span>
+                            <h3 class="font-aref text-3.5xl text-amber-900">سلمى</h3>
+                            <p class="font-playfair italic text-base text-gray-500">Salma</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 3: LETTER FROM THE FUTURE ================= -->
+        <section id="section-future" class="fade-in-section min-h-screen py-24 flex flex-col justify-center px-4 relative">
+            <div class="max-w-4xl mx-auto w-full">
+                <!-- Premium Cream Paper with Gold Borders and Soft Shadows -->
+                <div class="bg-pastel-cream border-[6px] border-double border-[#D4AF37] rounded-3xl p-8 md:p-16 shadow-[0_30px_70px_rgba(212,175,55,0.12)] relative">
+                    <!-- Subtle Golden Stamp Graphic in corners -->
+                    <div class="absolute top-6 left-6 w-10 h-10 border border-[#D4AF37]/30 rounded-full flex items-center justify-center opacity-60">
+                        <i data-lucide="star" class="w-4 h-4 text-amber-600"></i>
+                    </div>
+                    <div class="absolute bottom-6 right-6 w-10 h-10 border border-[#D4AF37]/30 rounded-full flex items-center justify-center opacity-60">
+                        <i data-lucide="heart" class="w-4 h-4 text-amber-600"></i>
+                    </div>
+
+                    <div class="space-y-12">
+                        <!-- Arabic Letter Section -->
+                        <div class="space-y-6 text-right font-aref">
+                            <h3 class="text-3xl md:text-4xl text-amber-900 leading-normal border-b border-amber-900/10 pb-4">عزيزتنا سلسبيل...</h3>
+                            <div class="text-xl md:text-2xl text-amber-950/80 leading-loose space-y-6">
+                                <p>ربما لن تتذكري هذا اليوم...</p>
+                                <p>لكن كل من حولك سيتذكره دائمًا...</p>
+                                <p class="text-amber-800">لأنه اليوم الذي امتلأت فيه الدنيا بوجودك.</p>
+                                <p class="text-base font-cairo text-gray-600 leading-relaxed max-w-2xl">صنعنا هذا المكان ليبقى شاهدًا على بداية قصتك، حتى تعودي إليه يومًا ما، وتري كيف استقبلك العالم بكل الحب.</p>
+                            </div>
+                        </div>
+
+                        <!-- Divider decoration -->
+                        <div class="flex items-center justify-center gap-4 py-4">
+                            <span class="h-[1px] bg-[#D4AF37]/30 flex-grow"></span>
+                            <i data-lucide="sparkles" class="w-5 h-5 text-pastel-gold"></i>
+                            <span class="h-[1px] bg-[#D4AF37]/30 flex-grow"></span>
+                        </div>
+
+                        <!-- English Letter Section -->
+                        <div class="space-y-6 text-left font-playfair">
+                            <h3 class="text-2.5xl md:text-3.5xl text-amber-900 leading-normal border-b border-amber-900/10 pb-4">Dear Salsabil,</h3>
+                            <div class="text-lg md:text-xl text-amber-950/80 leading-relaxed space-y-4">
+                                <p class="italic">You may never remember this day,</p>
+                                <p>but everyone around you always will.</p>
+                                <p class="text-amber-800 font-medium">This little place was created on the day you were born,</p>
+                                <p class="text-base font-poppins text-gray-500 leading-relaxed">so one day you can come back, and see where your beautiful story began.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 4: WISHES IN THE STARS ================= -->
+        <section id="section-wishes" class="fade-in-section min-h-screen py-24 flex flex-col justify-center px-4 relative bg-[#090b16] rounded-[40px] text-white">
+            <!-- Space backdrop -->
+            <div class="absolute inset-0 rounded-[40px] overflow-hidden opacity-30">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.15),transparent)]"></div>
+            </div>
+
+            <div class="max-w-5xl mx-auto w-full space-y-12 relative z-10">
+                <div class="text-center space-y-4 max-w-xl mx-auto">
+                    <h2 class="font-aref text-4xl text-amber-200">أمنيات معلّقة بالنجوم</h2>
+                    <p class="font-playfair italic text-lg text-amber-100/60">Wishes written in the stars</p>
+                    <p class="text-xs text-amber-200/40 font-cairo">اضغطي على أي نجمة متوهجة لتكشفي عن أمنيتك السحرية</p>
+                    <p class="text-[10px] text-amber-200/30 font-poppins tracking-wider uppercase">Click a glowing star to unveil a heartfelt wish</p>
+                </div>
+
+                <!-- Star Grid Map container -->
+                <div class="relative w-full h-[400px] border border-white/10 rounded-3xl bg-black/40 overflow-hidden shadow-inner flex items-center justify-center">
+                    
+                    <!-- Wish Display Overlay Panel inside screen -->
+                    <div id="wishOverlay" class="absolute inset-x-6 top-1/2 -translate-y-1/2 md:inset-x-24 z-20 glass-card text-gray-900 rounded-2xl p-8 text-center opacity-0 scale-95 pointer-events-none transition-all duration-500 flex flex-col items-center justify-center gap-4">
+                        <i data-lucide="sparkles" class="w-8 h-8 text-amber-500 animate-spin"></i>
+                        <div class="space-y-2">
+                            <p id="wishTextAr" class="font-aref text-2xl md:text-3xl text-amber-950"></p>
+                            <p id="wishTextEn" class="font-playfair italic text-lg text-gray-600"></p>
+                        </div>
+                        <button onclick="closeWish()" class="mt-4 px-6 py-2 rounded-full bg-amber-100 text-amber-900 font-poppins text-xs tracking-wider font-semibold uppercase hover:bg-amber-200 transition">
+                            أغلق • Close
+                        </button>
+                    </div>
+
+                    <!-- Generate absolute stars using JS, placeholders here -->
+                    <div id="starContainer" class="absolute inset-0 pointer-events-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 5: LETTER FROM GRANDMA ================= -->
+        <section id="section-grandma" class="fade-in-section min-h-screen py-24 flex flex-col justify-center px-4 relative">
+            <div class="max-w-3xl mx-auto w-full space-y-12">
+                
+                <div class="text-center space-y-4 max-w-xl mx-auto">
+                    <h2 class="font-aref text-4xl text-amber-950">رسالة دافئة من تيتا</h2>
+                    <p class="font-playfair italic text-lg text-amber-800/70">A heartfelt letter from Grandma</p>
+                    <p class="text-xs text-gray-500 font-cairo">اضغط على ختم الشمع لفتح المظروف السحري</p>
+                    <p class="text-[10px] text-gray-400 font-poppins tracking-wider uppercase">Click the wax seal to open the letter</p>
+                </div>
+
+                <!-- 3D Envelope Container -->
+                <div class="envelope-container relative w-full max-w-md md:max-w-lg mx-auto h-[350px] flex items-center justify-center mt-8">
+                    <!-- Envelope back-body (relative, anchors everything) -->
+                    <div id="magicEnvelope" class="relative w-full h-[280px] bg-amber-50 rounded-b-xl border border-amber-900/10 shadow-[0_20px_50px_rgba(139,92,26,0.15)] flex items-center justify-center cursor-pointer group">
+                        
+                        <!-- Top Flap (Rotates on Open) -->
+                        <div class="envelope-flap absolute top-0 left-0 right-0 h-[140px] bg-amber-100/90 rounded-t-xl border-b border-amber-900/10 shadow-sm" style="clip-path: polygon(0 0, 50% 100%, 100% 0);"></div>
+
+                        <!-- Left Flap & Right Flap visually layered inside -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-amber-50/50 to-amber-100/50 rounded-b-xl" style="clip-path: polygon(0 100%, 0 0, 50% 50%, 100% 0, 100% 100%); z-index: 20;"></div>
+
+                        <!-- Wax Seal & Ribbon Button -->
+                        <div id="waxSealBtn" class="absolute z-40 top-[110px] left-1/2 -translate-x-1/2 flex flex-col items-center justify-center transition-all duration-500 hover:scale-110 active:scale-95">
+                            <!-- Soft Pink Ribbon SVG element -->
+                            <div class="w-16 h-8 bg-pastel-pink rounded-full opacity-80 blur-[2px] absolute -top-1 pointer-events-none"></div>
+                            <!-- Wax Stamp button -->
+                            <div class="w-14 h-14 rounded-full bg-gradient-to-r from-pink-600 to-rose-600 border border-rose-700 shadow-md flex items-center justify-center text-white relative">
+                                <span class="font-aref text-base select-none">تيتا</span>
+                                <!-- Glowing circle surrounding -->
+                                <div class="absolute inset-0 border border-white/20 rounded-full animate-ping"></div>
+                            </div>
+                            <span class="mt-2 px-3 py-1 bg-white/80 border border-amber-200/50 text-[10px] font-bold rounded-full text-amber-900 select-none shadow-sm font-cairo">افتحني • Open Me</span>
+                        </div>
+
+                        <!-- Envelope Text Marker Outside -->
+                        <div class="absolute top-[180px] text-center z-30 select-none">
+                            <h4 class="font-aref text-xl text-amber-900/80">إلى سلسبيل</h4>
+                            <p class="font-caveat text-xl text-amber-700">من تيتا</p>
+                        </div>
+
+                        <!-- The Sliding Letter Inside (starts hidden inside) -->
+                        <div class="envelope-letter absolute inset-x-4 top-4 bottom-4 bg-pastel-cream rounded-xl p-6 shadow-inner border border-amber-900/10 overflow-y-auto max-h-[350px]">
+                            <div class="space-y-6 text-right select-all">
+                                <h4 class="font-aref text-2xl text-amber-900 border-b border-amber-900/10 pb-2">رسالة الحب الصافية</h4>
+                                
+                                <div class="font-aref text-lg text-amber-950/90 leading-relaxed space-y-4">
+                                    <p class="text-xl font-bold text-center text-rose-600">نورتي البيت يا ست سلسبيل.</p>
+                                    <p class="bg-amber-100/40 p-3 rounded-lg text-base border-r-4 border-amber-400 italic font-cairo">
+                                        شيلوني بحنية... ومتَبُصّوليش بعين راضية، بصّوا للفلوس اللي اتدفعت فيا. 😄
+                                    </p>
+                                    <p>نورتي الدنيا يا روح تيتا.</p>
+                                    <p>ربنا يحفظك، ويبارك في عمرك، ويملأ أيامك بالفرح والصحة والسعادة، وتكبري وتحققي كل أحلامك، وتفضلي دايمًا منورة قلوب كل اللي حواليكي.</p>
+                                    <p class="text-center font-bold text-rose-600 text-xl">بحبك جدًا يا أحلى سلسبيل.</p>
+                                </div>
+
+                                <div class="text-left font-caveat text-2xl text-rose-500 border-t border-rose-100 pt-2 flex justify-between items-center">
+                                    <span>Teta ❤️</span>
+                                    <span class="font-aref text-lg text-amber-800">تيتا ❤️</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= SECTION 6: TIME CAPSULE ================= -->
+        <section id="section-capsule" class="fade-in-section min-h-screen py-24 flex flex-col justify-center px-4 relative">
+            <div class="max-w-4xl mx-auto w-full text-center space-y-12">
+                
+                <!-- Celestial Icon -->
+                <div class="relative w-28 h-28 mx-auto flex items-center justify-center text-amber-600 float-slow">
+                    <div class="absolute inset-0 bg-amber-400/10 rounded-full blur-xl"></div>
+                    <i data-lucide="hourglass" class="w-16 h-16 stroke-[1.2]"></i>
+                </div>
+
+                <div class="space-y-8 max-w-2xl mx-auto">
+                    <!-- Arabic Time Capsule text -->
+                    <div class="space-y-4 font-aref text-amber-950">
+                        <p class="text-2xl md:text-3xl leading-relaxed">هذا الموقع صُنع في يوم ميلادك...</p>
+                        <p class="text-xl md:text-2xl text-amber-800">ليكون ذكرى صغيرة تنتظرك عندما تكبرين.</p>
+                        <p class="text-xl md:text-2xl">وربما بعد سنوات طويلة...</p>
+                        <p class="text-2xl md:text-3xl text-rose-600 font-bold">ستعودين إلى هنا، وتتبسمين وأنتِ تشاهدين أول صفحة من قصة حياتك.</p>
+                    </div>
+
+                    <!-- Divider decoration -->
+                    <div class="w-16 h-[1px] bg-amber-300 mx-auto"></div>
+
+                    <!-- English Time Capsule text -->
+                    <div class="space-y-4 font-playfair text-amber-950 italic">
+                        <p class="text-xl md:text-2xl">This website was created on the day you were born.</p>
+                        <p class="text-lg md:text-xl text-amber-800">One day, many years from now,</p>
+                        <p class="text-xl md:text-2xl">you may return here</p>
+                        <p class="text-2xl md:text-3xl text-rose-600 font-semibold not-italic">and smile as you revisit the very first page of your story.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= FINAL SCENE & OUTRO ================= -->
+        <section id="section-outro" class="min-h-screen py-24 flex flex-col justify-between items-center text-center px-4 relative bg-gradient-to-b from-transparent to-[#04060c] text-white">
+            
+            <!-- Top Spacing -->
+            <div></div>
+
+            <!-- Main Closing Statement -->
+            <div class="space-y-12 max-w-3xl mx-auto z-10">
+                <div class="relative w-20 h-20 mx-auto text-amber-300/80 animate-pulse">
+                    <i data-lucide="sparkles" class="w-full h-full stroke-[1]"></i>
+                </div>
+
+                <div class="space-y-6">
+                    <h3 class="font-playfair text-3xl md:text-4.5xl text-amber-100 tracking-wide">Welcome to the world,<br>Little Salsabil.</h3>
+                    <h4 class="font-aref text-4xl md:text-5.5xl text-amber-300">أهلًا بكِ في عالمنا يا سلسبيل.</h4>
+                </div>
+
+                <div class="w-12 h-[1px] bg-amber-400/40 mx-auto"></div>
+
+                <div class="space-y-2 font-poppins text-xs tracking-[0.2em] uppercase text-amber-200/50">
+                    <p>Made with endless love.</p>
+                    <p class="text-rose-400/70 font-semibold">For Salsabil.</p>
+                    <p>July 12, 2026.</p>
+                </div>
+            </div>
+
+            <!-- Copyright and Credits Footer -->
+            <div class="z-10 text-[10px] font-poppins tracking-widest text-white/30 uppercase pb-6">
+                © 2026 SALSABIL • ALL RIGHTS RESERVED
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // ----------------- WEB AUDIO SYNTH MUSIC BOX -----------------
+        class MagicalMusicBox {
+            constructor() {
+                this.ctx = null;
+                this.delay = null;
+                this.isPlaying = false;
+                this.melodyIndex = 0;
+                this.timerId = null;
+
+                // Pentatonic dreamy Ghibli-esque pattern for a continuous lullaby music box
+                // Frequency values in Hz
+                this.notes = [
+                    523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 
+                    1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 1975.53
+                ];
+                
+                // Dreamy sequenced melody (indices into notes array)
+                this.melody = [
+                    0, 2, 4, 6, 7, 6, 4, 2,
+                    1, 3, 5, 7, 8, 7, 5, 3,
+                    2, 4, 6, 8, 9, 8, 6, 4,
+                    3, 5, 7, 9, 10, 9, 7, 5
+                ];
+            }
+
+            init() {
+                if (this.ctx) return;
+                
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+
+                // Build a gorgeous warm delay node to act as beautiful, sparkling chamber echo
+                this.delay = this.ctx.createDelay(1.0);
+                this.delay.delayTime.value = 0.45; // Sweet rhythmic spacing
+
+                const feedback = this.ctx.createGain();
+                feedback.gain.value = 0.45; // Sustained echo trails
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1800; // Softens the echo to keep it delicate
+
+                // Node routing
+                this.delay.connect(feedback);
+                feedback.connect(filter);
+                filter.connect(this.delay);
+
+                this.delay.connect(this.ctx.destination);
+            }
+
+            playNote(freq, time) {
+                if (!this.ctx) return;
+
+                // Oscillator and Gain nodes
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                // Pure delicate sine wave
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, time);
+
+                // Quick musical vibrato
+                const vibrato = this.ctx.createOscillator();
+                const vibratoGain = this.ctx.createGain();
+                vibrato.frequency.value = 5.5; // Natural speed
+                vibratoGain.gain.value = 3; // Depth
+                vibrato.connect(vibratoGain);
+                vibratoGain.connect(osc.frequency);
+
+                // Music Box Envelope: Instant strike, long exponential decay
+                gain.gain.setValueAtTime(0, time);
+                gain.gain.linearRampToValueAtTime(0.08, time + 0.01); // Soft max volume
+                gain.gain.exponentialRampToValueAtTime(0.0001, time + 2.2); // Lingering rings
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                gain.connect(this.delay); // Send to magical feedback chamber
+
+                vibrato.start(time);
+                osc.start(time);
+                
+                vibrato.stop(time + 2.5);
+                osc.stop(time + 2.5);
+            }
+
+            playLoop() {
+                if (!this.isPlaying) return;
+
+                const now = this.ctx.currentTime;
+                const noteIndex = this.melody[this.melodyIndex];
+                const freq = this.notes[noteIndex];
+
+                this.playNote(freq, now);
+
+                this.melodyIndex = (this.melodyIndex + 1) % this.melody.length;
+                
+                // Pace out notes at Ghibli tempo (650ms steps)
+                this.timerId = setTimeout(() => this.playLoop(), 650);
+            }
+
+            start() {
+                this.init();
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                this.isPlaying = true;
+                this.playLoop();
+            }
+
+            stop() {
+                this.isPlaying = false;
+                clearTimeout(this.timerId);
+            }
+        }
+
+        const musicBox = new MagicalMusicBox();
+
+        // ----------------- STREAMING_CHUNK: Styling and Canvas Drawing Logic -----------------
+        // Ambient Particle Canvas System (Stars, Petals, Bubbles)
+        const canvas = document.getElementById('ambientCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height + canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedY = -(Math.random() * 0.4 + 0.1);
+                this.speedX = Math.random() * 0.3 - 0.15;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.colorType = Math.random() > 0.6 ? 'pink' : 'gold'; // Gold sparkles or pink petals
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y < 0) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                if (this.colorType === 'pink') {
+                    ctx.fillStyle = `rgba(255, 182, 193, ${this.opacity})`;
+                } else {
+                    ctx.fillStyle = `rgba(229, 193, 88, ${this.opacity})`;
+                }
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 60; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ----------------- STREAMING_CHUNK: Quotes and Cinematic Reveal Flow -----------------
+        // Cinematic Quotes Sequence
+        const quotes = [
+            { ar: "في بعض الأيام...", en: "Some days..." },
+            { ar: "لا يولد طفل فقط...", en: "don't just welcome a baby..." },
+            { ar: "بل تبدأ حكاية جديدة.", en: "they welcome a beautiful new story." },
+            { ar: "ثم...", en: "Then..." },
+            { ar: "في الثاني عشر من يوليو ٢٠٢٦...", en: "On July 12, 2026..." },
+            { ar: "بدأت أجمل الحكايات.", en: "a beautiful story began." }
+        ];
+
+        let quoteIndex = 0;
+        const quoteLineAr = document.getElementById('quoteLineAr');
+        const quoteLineEn = document.getElementById('quoteLineEn');
+        const bigReveal = document.getElementById('bigReveal');
+
+        function showNextQuote() {
+            if (quoteIndex < quotes.length) {
+                // Fade out
+                quoteLineAr.style.opacity = 0;
+                quoteLineAr.style.transform = "translateY(10px)";
+                quoteLineEn.style.opacity = 0;
+                quoteLineEn.style.transform = "translateY(10px)";
+
+                setTimeout(() => {
+                    quoteLineAr.textContent = quotes[quoteIndex].ar;
+                    quoteLineEn.textContent = quotes[quoteIndex].en;
+
+                    // Fade in
+                    quoteLineAr.style.opacity = 1;
+                    quoteLineAr.style.transform = "translateY(0)";
+                    quoteLineEn.style.opacity = 1;
+                    quoteLineEn.style.transform = "translateY(0)";
+
+                    quoteIndex++;
+                    setTimeout(showNextQuote, 3800); // Cinematic timing pacing
+                }, 1000);
+            } else {
+                // Fade out final quotes to reveal the name
+                quoteLineAr.style.opacity = 0;
+                quoteLineEn.style.opacity = 0;
+                setTimeout(() => {
+                    document.getElementById('cinematicQuote').style.display = 'none';
+                    bigReveal.classList.remove('opacity-0', 'scale-95');
+                }, 1000);
+            }
+        }
+
+        // ----------------- STREAMING_CHUNK: Dynamically Generating the Stars & Wishes Map -----------------
+        // Interactive Wishes Star-sky setup
+        const wishes = [
+            { ar: "نتمنى لك حياة مليئة بالحب والجمال.", en: "May your life be full of boundless love and beauty." },
+            { ar: "ربنا يحفظك ويبارك لك في خطواتك دائمًا.", en: "May divine protection guide your every single step." },
+            { ar: "لتشرق أمنياتك دائمًا كالنجم الساطع.", en: "May your sweet dreams always glow bright." },
+            { ar: "عسى السعادة والفرح يجدان قلبكِ على الدوام.", en: "May pure happiness always discover your soul." },
+            { ar: "أن تكون حياتكِ نقية عذبة مثل اسمكِ.", en: "May your days be as pure and sweet as your name." },
+            { ar: "مرحبًا بكِ في قلوبنا التي ملأتها بهجة بقدومك.", en: "Welcome to our hearts that are overflowing with joy." },
+            { ar: "أحلامٌ سعيدة وحياة هانئة مكللة بالتوفيق.", en: "Wishing you peaceful dreams and a highly blessed destiny." },
+            { ar: "صُنعت السعادة اليوم لتُهدى إليكِ بكل حب.", en: "True happiness was custom-crafted to be gifted to you today." }
+        ];
+
+        const starContainer = document.getElementById('starContainer');
+        const wishOverlay = document.getElementById('wishOverlay');
+        const wishTextAr = document.getElementById('wishTextAr');
+        const wishTextEn = document.getElementById('wishTextEn');
+
+        function generateStars() {
+            starContainer.innerHTML = ''; // Clean slate
+            const numStars = window.innerWidth < 768 ? 16 : 30; // Responsive starcount
+            
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'absolute w-6 h-6 flex items-center justify-center cursor-pointer group text-amber-200 hover:text-white transition';
+                
+                // Random position
+                const top = Math.random() * 80 + 10;
+                const left = Math.random() * 80 + 10;
+                star.style.top = `${top}%`;
+                star.style.left = `${left}%`;
+
+                // Render glowing mini-star inside
+                star.innerHTML = `
+                    <div class="relative w-full h-full flex items-center justify-center">
+                        <i data-lucide="star" class="w-3.5 h-3.5 stroke-[1.5] fill-amber-200/40 glow-star sparkle-slow" style="animation-delay: ${Math.random() * 4}s;"></i>
+                        <span class="absolute w-6 h-6 rounded-full border border-amber-300/10 scale-50 opacity-0 group-hover:scale-110 group-hover:opacity-100 transition duration-300"></span>
+                    </div>
+                `;
+
+                // Link random wish
+                const randomWish = wishes[i % wishes.length];
+                star.addEventListener('click', () => showWish(randomWish));
+
+                starContainer.appendChild(star);
+            }
+            // Re-initialize dynamic Lucide icons inside the generated stars
+            lucide.createIcons();
+        }
+
+        function showWish(wishObj) {
+            wishTextAr.textContent = wishObj.ar;
+            wishTextEn.textContent = wishObj.en;
+
+            wishOverlay.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+            wishOverlay.classList.add('opacity-100', 'scale-100');
+        }
+
+        function closeWish() {
+            wishOverlay.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+            wishOverlay.classList.remove('opacity-100', 'scale-100');
+        }
+
+        // ----------------- STREAMING_CHUNK: Interactive Envelope Mechanics -----------------
+        // Grandma Letter Opening Animation
+        const magicEnvelope = document.getElementById('magicEnvelope');
+        const waxSealBtn = document.getElementById('waxSealBtn');
+
+        waxSealBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Avoid triggering container actions
+            
+            // Pop the seal off smoothly
+            waxSealBtn.style.opacity = '0';
+            waxSealBtn.style.transform = 'translate(-50%, -20px) scale(0.8)';
+            setTimeout(() => {
+                waxSealBtn.style.display = 'none';
+            }, 500);
+
+            // Open the 3D flap
+            magicEnvelope.classList.add('envelope-open');
+        });
+
+        // ----------------- STREAMING_CHUNK: Dynamic Color Transitions and Entry Portal -----------------
+        // Background Scroll Color Interpolation
+        window.addEventListener('scroll', () => {
+            const scrollPercent = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+            
+            // Define smooth transition stages
+            let color1 = '#FDFBF7'; // Cream (Hero)
+            let color2 = '#FFF0F5'; // Pink
+
+            if (scrollPercent < 0.25) {
+                // Hero stage
+                color1 = '#FDFBF7';
+                color2 = '#FFF0F5';
+            } else if (scrollPercent < 0.5) {
+                // Birth and Future Info
+                color1 = '#FFF0F5';
+                color2 = '#F3E8FF'; // Lavender
+            } else if (scrollPercent < 0.75) {
+                // Stars & Grandma letters
+                color1 = '#F3E8FF';
+                color2 = '#E0F2FE'; // Baby Blue
+            } else {
+                // Final Outro (transitions deep atmospheric)
+                color1 = '#E0F2FE';
+                color2 = '#FDFBF7';
+            }
+
+            document.documentElement.style.setProperty('--bg-color-1', color1);
+            document.documentElement.style.setProperty('--bg-color-2', color2);
+        });
+
+        // Entry Gate Trigger Flow
+        const enterBtn = document.getElementById('enterMemoryBtn');
+        const gatewayPortal = document.getElementById('gatewayPortal');
+        const cinematicLoader = document.getElementById('cinematicLoader');
+        const loaderNameAr = document.getElementById('loaderNameAr');
+        const loaderNameEn = document.getElementById('loaderNameEn');
+        const mainContent = document.getElementById('memoryContent');
+
+        enterBtn.addEventListener('click', () => {
+            // 1. Kickstart Web Audio
+            musicBox.start();
+
+            // 2. Hide gateway, show dark night sky loader
+            gatewayPortal.classList.add('opacity-0', 'pointer-events-none');
+            
+            setTimeout(() => {
+                gatewayPortal.style.display = 'none';
+                cinematicLoader.classList.remove('opacity-0', 'pointer-events-none');
+                cinematicLoader.classList.add('opacity-100');
+
+                // 3. Chain loader names fade-in with cinematic ease
+                setTimeout(() => {
+                    loaderNameAr.classList.remove('opacity-0', 'scale-95');
+                    loaderNameAr.classList.add('opacity-100', 'scale-100');
+                }, 1000);
+
+                setTimeout(() => {
+                    loaderNameEn.classList.remove('opacity-0', 'scale-95');
+                    loaderNameEn.classList.add('opacity-100', 'scale-100');
+                }, 2200);
+
+                // 4. Fade loader and reveal core timeline
+                setTimeout(() => {
+                    cinematicLoader.classList.remove('opacity-100');
+                    cinematicLoader.classList.add('opacity-0', 'pointer-events-none');
+                    
+                    mainContent.classList.remove('opacity-0');
+                    mainContent.classList.add('opacity-100');
+
+                    // Trigger stars setup and quote flow
+                    generateStars();
+                    showNextQuote();
+
+                    setTimeout(() => {
+                        cinematicLoader.style.display = 'none';
+                    }, 1000);
+
+                }, 5200);
+
+            }, 800);
+        });
+
+        // Toggle button logic
+        const musicToggle = document.getElementById('musicToggle');
+        const musicIcon = document.getElementById('musicIcon');
+
+        musicToggle.addEventListener('click', () => {
+            if (musicBox.isPlaying) {
+                musicBox.stop();
+                musicIcon.classList.remove('animate-pulse', 'text-amber-600');
+                musicIcon.classList.add('text-gray-400');
+            } else {
+                musicBox.start();
+                musicIcon.classList.add('animate-pulse', 'text-amber-600');
+                musicIcon.classList.remove('text-gray-400');
+            }
+        });
+
+        // ----------------- STREAMING_CHUNK: Setup Intersection Observer for Smooth Scrolling fades -----------------
+        // Intersection Observer for scroll elements
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const sectionObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-section').forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        // Initialize lucide icons at root level
+        lucide.createIcons();
+    </script>
+</body>
+</html>
